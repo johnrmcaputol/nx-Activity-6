@@ -1,0 +1,222 @@
+using System;
+
+namespace caputol_ACTIVITY_6
+{
+    internal class Media
+    {
+        public string Title { get; set; }
+        public int Year { get; set; }
+
+        public Media(string title, int year)
+        {
+            Title = title;
+            Year = year;
+        }
+
+        public virtual void Display()
+        {
+            Console.WriteLine("Title: " + Title);
+            Console.WriteLine("Year: " + Year);
+        }
+    }
+}
+
+using System;
+
+namespace caputol_ACTIVITY_6
+{
+    internal class Movie : Media
+    {
+        public string Genre { get; set; }
+
+        public Movie(string title, string genre, int year)
+            : base(title, year)
+        {
+            Genre = genre;
+        }
+
+        public override void Display()
+        {
+            base.Display();
+            Console.WriteLine("Genre: " + Genre);
+            Console.WriteLine();
+        }
+    }
+}
+
+using System;
+
+namespace caputol_ACTIVITY_6
+{
+    internal static class UserInput
+    {
+        public static string GetString(string message)
+        {
+            Console.Write(message);
+            return Console.ReadLine();
+        }
+
+        public static int GetInt(string message)
+        {
+            int value;
+            Console.Write(message);
+
+            while (!int.TryParse(Console.ReadLine(), out value))
+            {
+                Console.Write("Invalid input. Please enter a number: ");
+            }
+            return value;
+        }
+    }
+}
+
+namespace caputol_ACTIVITY_6
+{
+    internal class MovieNode
+    {
+        public Movie Data;
+        public MovieNode Next;
+
+        public MovieNode(Movie movie)
+        {
+            Data = movie;
+            Next = null;
+        }
+    }
+}
+
+using System;
+
+namespace caputol_ACTIVITY_6
+{
+    internal class MovieLinkedList
+    {
+        private MovieNode head;
+
+        public void Insert(Movie movie)
+        {
+            MovieNode newNode = new MovieNode(movie);
+
+            if (head == null)
+            {
+                head = newNode;
+            }
+            else
+            {
+                MovieNode current = head;
+                while (current.Next != null)
+                {
+                    current = current.Next;
+                }
+                current.Next = newNode;
+            }
+            Console.WriteLine("Movie added successfully!\n");
+        }
+
+        public void Remove(string title)
+        {
+            if (head == null)
+            {
+                Console.WriteLine("List is empty.\n");
+                return;
+            }
+
+            if (head.Data.Title.Equals(title, StringComparison.OrdinalIgnoreCase))
+            {
+                head = head.Next;
+                Console.WriteLine("Movie removed successfully.\n");
+                return;
+            }
+
+            MovieNode current = head;
+            while (current.Next != null &&
+                   !current.Next.Data.Title.Equals(title, StringComparison.OrdinalIgnoreCase))
+            {
+                current = current.Next;
+            }
+
+            if (current.Next == null)
+            {
+                Console.WriteLine("Movie not found.\n");
+            }
+            else
+            {
+                current.Next = current.Next.Next;
+                Console.WriteLine("Movie removed successfully.\n");
+            }
+        }
+
+        public void Display()
+        {
+            if (head == null)
+            {
+                Console.WriteLine("No movies to display.\n");
+                return;
+            }
+
+            MovieNode current = head;
+            Console.WriteLine("\n----- Movie List -----");
+            while (current != null)
+            {
+                current.Data.Display();
+                current = current.Next;
+            }
+        }
+    }
+}
+
+using System;
+
+namespace caputol_ACTIVITY_6
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            MovieLinkedList movieList = new MovieLinkedList();
+            int choice;
+
+            do
+            {
+                Console.WriteLine("===== Movie Management System =====");
+                Console.WriteLine("1. Add Movie");
+                Console.WriteLine("2. Remove Movie");
+                Console.WriteLine("3. Display Movies");
+                Console.WriteLine("4. Exit");
+
+                choice = UserInput.GetInt("Enter your choice: ");
+                Console.WriteLine();
+
+                switch (choice)
+                {
+                    case 1:
+                        string title = UserInput.GetString("Enter Title: ");
+                        string genre = UserInput.GetString("Enter Genre: ");
+                        int year = UserInput.GetInt("Enter Year: ");
+                        movieList.Insert(new Movie(title, genre, year));
+                        break;
+
+                    case 2:
+                        string removeTitle = UserInput.GetString("Enter title to remove: ");
+                        movieList.Remove(removeTitle);
+                        break;
+
+                    case 3:
+                        movieList.Display();
+                        break;
+
+                    case 4:
+                        Console.WriteLine("Exiting program...");
+                        break;
+
+                    default:
+                        Console.WriteLine("Invalid choice. Try again.\n");
+                        break;
+                }
+
+            } while (choice != 4);
+
+            Console.ReadLine();
+        }
+    }
+}
